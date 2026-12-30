@@ -1,5 +1,27 @@
-node_modules
-# Keep environment variables out of version control
-.env
+# Dependencies
+node_modules/
 
-/generated/prisma
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generated Prisma client
+/generated/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Logs and test coverage
+*.log
+coverage/
+
+# AI tool files
+.agents/
+.claude/
+.windsurf/
+
+# System files
+.DS_Store
+Thumbs.db

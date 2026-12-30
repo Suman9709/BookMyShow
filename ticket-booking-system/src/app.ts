@@ -6,6 +6,8 @@ import authPlugin from "./plugins/auth.ts";
 import authenticatePlugin from "./plugins/authenticate.ts";
 import authorizationPlugin from "./plugins/authorization.ts";
 import adminRoutes from "./modules/admin/admin.route.ts";
+import cityRoutes from "./modules/cities/city.routes.ts";
+
 
 const app = Fastify({
     logger: true
@@ -18,6 +20,7 @@ app.register(authorizationPlugin);
 
 app.register(authRoutes, { prefix: "/api/v1/auth" });
 app.register(adminRoutes, { prefix: "/api/v1/admin" });
+app.register(cityRoutes, { prefix: "/api/v1" }); //city routes
 
 
 app.get("/", async (request, reply) => {

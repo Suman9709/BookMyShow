@@ -42,24 +42,26 @@ export const registerUser = async (app: FastifyInstance, userData: RegisterUser)
     return user;
 }
 
-export const loginUser = async(app:FastifyInstance, data:{email:string, password:string})=>{
+export const loginUser = async (app: FastifyInstance, data: { email: string, password: string }) => {
     const user = await app.prisma.user.findUnique({
-        where:{email: data.email},
+        where: { email: data.email },
     });
-    if(!user){
-        throw new Error("Invalid email entered");
+    if (!user) {
+        throw new Error("Invalid email or password entered");
     }
     const isPasswordValid = await bcrypt.compare(data.password, user.password);
 
-    if(!isPasswordValid){
-        throw new Error("Invalid password entered");
+    if (!isPasswordValid) {
+        throw new Error("Invalid email or password entered");
     }
-    return{
-        id:user.id,
-        name:user.name,
-        email:user.email,
-        role:user.role,
-        createdAt:user.createdAt
+    return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        createdAt: user.createdAt
     }
 
 }
+
+

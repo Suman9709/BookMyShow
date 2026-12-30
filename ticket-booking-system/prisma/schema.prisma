@@ -18,6 +18,7 @@ model User{
   email String @unique
   password String
   role Role @default(CUSTOMER)
+  phone String?
   createdAt DateTime @default(now())
   updateAt DateTime @updatedAt
 }
@@ -25,4 +26,77 @@ model User{
 enum Role{
   ADMIN
   CUSTOMER
+}
+
+
+model City{
+  id Int @id @default(autoincrement())
+  name String
+  state String
+  cinemas Cinema[]
+
+  @@unique([name, state])
+
+}
+
+model Cinema{
+  id Int @id @default(autoincrement())
+  name String
+  address String
+  cityId Int
+  city City @relation(fields:[cityId], references:[id])
+  screens Screen[]
+
+  @@unique([cityId, name, address])
+}
+
+model Screen{
+  id Int @id @default(autoincrement())
+  name String
+  formats ShowFormat[]
+  cinemaId Int
+  cinema Cinema @relation(fields:[cinemaId], references:[id])
+  seats Seat[]
+
+
+  @@unique([cinemaId, name])
+}
+
+model SeatCategory{
+  id Int @id @default(autoincrement())
+  name String @unique
+  seats Seat[]
+}
+
+model Seat{
+  id Int @id @default(autoincrement())
+  row String
+  number Int
+  screenId Int
+  categoryId Int
+  screen Screen @relation(fields:[screenId], references:[id])
+  category SeatCategory @relation(fields:[categoryId], references:[id])
+
+  @@unique([screenId, row, number])
+}
+
+
+model Movie{
+  id Int @id @default(autoincrement())
+  title String
+  description String?
+  durationMin Int
+  genre String
+  posterUrl String?
+  releaseDate DateTime @db.Date
+
+  @@index([title])
+}
+
+
+enum ShowFormat{
+  TWO_D
+  THREE_D
+  FOUR_DX
+  IMAX
 }
