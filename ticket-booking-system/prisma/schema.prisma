@@ -20,7 +20,7 @@ model User{
   role Role @default(CUSTOMER)
   phone String?
   createdAt DateTime @default(now())
-  updateAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt
 }
 
 enum Role{
@@ -33,13 +33,13 @@ model City{
   id Int @id @default(autoincrement())
   name String
   state String
-  cinemas Cinema[]
+   cinemaHalls CinemaHall[]
 
   @@unique([name, state])
 
 }
 
-model Cinema{
+model CinemaHall{
   id Int @id @default(autoincrement())
   name String
   address String
@@ -55,7 +55,7 @@ model Screen{
   name String
   formats ShowFormat[]
   cinemaId Int
-  cinema Cinema @relation(fields:[cinemaId], references:[id])
+  cinema CinemaHall @relation(fields:[cinemaId], references:[id])
   seats Seat[]
 
 

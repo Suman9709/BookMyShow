@@ -1,47 +1,41 @@
-import type { FastifyRequest, FastifyReply } from "fastify";
-import { Prisma } from '../../../generated/prisma/client.ts'
-
+import type { FastifyReply, FastifyRequest } from "fastify";
 import { createCity, getAllCities } from "./city.service.ts";
 
 export interface CityBody {
-    name: string,
-    state: string
+    name: string;
+    state: string;
 }
 
-export const addCity = async (request: FastifyRequest<{ Body: CityBody }>, reply: FastifyReply) => {
+const getPrismaCode = (error: unknown): string | undefined => {
+    if (typeof error === "object" && error !== null && "code" in error) {
+        const code = (error as { code?: unknown }).code;
+        return typeof code === "string" ? code : undefined;
+    }
+    return undefined;
+};
+
+export const addCity = async (
+    request: FastifyRequest<{ Body: CityBody }>,
+    reply: FastifyReply,
+) => {
     try {
         const city = await createCity(request.server, request.body);
-
-        return reply.status(201).send({
-            message: "City added successfully",
-            city
-        })
-    }
-
-    catch (error) {
-        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-            return reply.status(409).send({
-                message: "City already exists with this name and state"
-            });
+        return reply.status(201).send({ message: "City added successfully", city });
+    } catch (error) {
+        if (getPrismaCode(error) === "P2002") {
+            return reply.status(409).send({ message: "A city with this name and state already exists." });
         }
         request.log.error(error);
-        return reply.status(500).send({
-            message: "Internal Server Error"
-        });
+        return reply.status(500).send({ message: "Internal Server Error" });
     }
-}
-
-
+};
 
 export const listAllCities = async (request: FastifyRequest, reply: FastifyReply) => {
     try {
-        const city = await getAllCities(request.server);
-        return reply.status(200).send({ cities: city });
-    }
-    catch (error) {
+        const cities = await getAllCities(request.server);
+        return reply.status(200).send({ cities });
+    } catch (error) {
         request.log.error(error);
-        return reply.status(500).send({
-            message: "Internal Server Error"
-        });
+        return reply.status(500).send({ message: "Internal Server Error" });
     }
-}
+};
